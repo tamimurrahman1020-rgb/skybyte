@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Clock by SkyByte Studios</title>
+<meta name="description" content="Clock is an offline-first alarm clock. We collect no personal data. Read the full privacy policy.">
+<style>
+  :root { --bg:#0B1220; --card:#131C2E; --text:#E8EEF9; --muted:#93A4BC; --accent:#34D399; --border:#243149; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  main { max-width:760px; margin:0 auto; padding:40px 20px 64px; }
+  header { text-align:center; margin-bottom:32px; }
+  .logo { width:72px; height:72px; margin:0 auto 16px; border-radius:22px; background:linear-gradient(135deg,#34D399,#22D3EE); display:flex; align-items:center; justify-content:center; font-size:34px; overflow:hidden; }
+  h1 { font-size:30px; margin:0 0 6px; letter-spacing:-.5px; }
+  .sub { color:var(--muted); font-size:15px; }
+  section { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px 24px; margin-bottom:16px; }
+  h2 { font-size:18px; margin:0 0 8px; color:var(--accent); }
+  p { margin:0 0 10px; color:#C9D4E6; font-size:15px; }
+  p:last-child { margin-bottom:0; }
+  ul { margin:0; padding-left:20px; color:#C9D4E6; font-size:15px; }
+  li { margin-bottom:8px; }
+  a { color:var(--accent); }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:28px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">🕐</div>
+    <h1>Privacy Policy</h1>
+    <div class="sub">Clock by SkyByte Studios · Last updated: December 10, 2026</div>
+  </header>
+
+  <section>
+    <h2>1. The short version</h2>
+    <p>Clock is an offline-first clock app. You do not need an account, and we do not collect, sell or share your personal data. Your alarms, preferences and imported ringtones are stored only on your device.</p>
+  </section>
+
+  <section>
+    <h2>2. Information stored on your device</h2>
+    <p>Alarms (time, repeat days, label, snooze, vibration and ringtone choice), app settings (theme, 12/24-hour format, default snooze, alarm volume), world-clock cities and your Terms acceptance are saved in the app's private storage using Android SharedPreferences / iOS UserDefaults.</p>
+    <p>When you choose an audio file as a ringtone, a copy is placed in the app's private documents folder. The original file is never modified.</p>
+  </section>
+
+  <section>
+    <h2>3. Information we never collect</h2>
+    <p>No name, email, phone number or contacts. No location tracking. No advertising identifiers. No analytics or crash-reporting SDKs are bundled with this app.</p>
+  </section>
+
+  <section>
+    <h2>4. Permissions and why they are needed</h2>
+    <ul>
+      <li><strong>Notifications (Android 13+ / iOS):</strong> to show alarms and timer alerts, including when the screen is locked.</li>
+      <li><strong>Foreground service, full-screen alerts and battery optimization (Android):</strong> the clock uses a short foreground service to play the looping alarm and light up the lock screen. Setting Clock to "Unrestricted" lets it ring while the phone is charging or in Doze.</li>
+      <li><strong>Alarms &amp; reminders / exact alarms (Android 12+):</strong> so an alarm rings at the exact minute you chose. If denied, alarms fall back to an inexact schedule that the system may delay slightly.</li>
+      <li><strong>Vibration (Android):</strong> to buzz the phone while an alarm rings, when you have enabled vibration for that alarm.</li>
+      <li><strong>File access:</strong> when you pick a ringtone, the system file picker grants temporary read access to that one file. Clock copies it into private app storage. No broad storage permission is requested.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. Third-party services</h2>
+    <p>Clock makes no network requests. The Inter typeface is bundled inside the app package (the Google Fonts runtime download is disabled), so your alarms, settings and imported ringtones never leave the device.</p>
+  </section>
+
+  <section>
+    <h2>6. Data retention and deletion</h2>
+    <p>All data remains on your device for as long as the app is installed. Deleting an alarm removes its imported ringtone file if no other alarm uses it. Uninstalling Clock, or clearing its storage in system settings, permanently removes every alarm, setting and imported file. We cannot recover this data because we never receive it.</p>
+  </section>
+
+  <section>
+    <h2>7. Children's privacy</h2>
+    <p>Clock does not knowingly collect information from anyone, including children under 13. The app has no social features, ads or accounts.</p>
+  </section>
+
+  <section>
+    <h2>8. Security</h2>
+    <p>Your data is protected by the operating system's app sandbox. Imported ringtones stay inside the app-private directory, which other apps cannot read without root access.</p>
+  </section>
+
+  <section>
+    <h2>9. Changes to this policy</h2>
+    <p>If a future version adds an online feature, this policy will be updated and the new text will be shown in-app before the feature is used.</p>
+  </section>
+
+  <section>
+    <h2>10. Contact</h2>
+    <p>For privacy questions write to <a href="mailto:skybytestudio2@gmail.com">skybytestudio2@gmail.com</a>. We aim to reply within seven days.</p>
+  </section>
+
+  <footer>
+    SkyByte Studios · <a href="index.html">Home</a> · <a href="terms.html">Terms of Use</a>
+  </footer>
+</main>
+</body>
+</html>
