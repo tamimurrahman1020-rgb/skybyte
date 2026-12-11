@@ -569,12 +569,21 @@ document.querySelectorAll("#tabs button").forEach((b) => {
 async function connect() {
   token = $("tokenInput").value.trim();
   if (!token) { toast("Paste your GitHub token first.", false); return; }
+  if (!/^(github_pat_|ghp_|gho_)/.test(token)) { toast("❌ Invalid token — token github_pat_ দিয়ে শুরু হতে হয়।", false); return; }
   localStorage.setItem("sb_admin_token", token);
   const btn = $("connectBtn"); btn.disabled = true; btn.textContent = "Connecting…";
   try {
-    const me = await (await fetch("https://api.github.com/user", { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" } })).json();
-    if (!me.login) throw new Error("Invalid token");
-    await reloadIndex();
+    const userRes = await fetch("https://api.github.com/user", { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" } });
+    const me = await userRes.json().catch(() => ({}));
+    if (userRes.status === 401 || !me.login) throw new Error("Invalid token");
+    try {
+      await reloadIndex();
+    } catch (e) {
+      if (/not found/i.test(e.message)) {
+        throw new Error("Token ঠিক আছে (@" + me.login + ") কিন্তু Skybyte-Game repo-তে access নেই। GitHub → Settings → Developer settings → Personal access tokens → token Edit → Repository access-এ Skybyte-Game যোগ করে Contents: Read and write দিন, তারপর আবার Connect করুন।");
+      }
+      throw e;
+    }
     $("connPill").textContent = "Connected as @" + me.login;
     $("connPill").classList.add("ok");
     $("appCard").hidden = false;
@@ -584,6 +593,7 @@ async function connect() {
     log("Connected as @" + me.login);
   } catch (e) {
     toast("❌ " + e.message, false);
+    log("Connect failed: " + e.message);
   } finally {
     btn.disabled = false; btn.textContent = "Connect & Load Website";
   }
