@@ -634,6 +634,7 @@ async function connect() {
     $("connPill").textContent = "Connected as @" + me.login;
     $("connPill").classList.add("ok");
     $("appCard").hidden = false;
+    $("loginCard").hidden = true;
     $("mainNav").classList.remove("nav-off");
     $("bottomNav").classList.remove("nav-off");
     $("logoutBtn").hidden = false;
@@ -642,6 +643,7 @@ async function connect() {
     log("Connected as @" + me.login);
   } catch (e) {
     toast("" + e.message, false);
+    $("loginCard").hidden = false;
     log("Connect failed: " + e.message);
   } finally {
     btn.disabled = false; btn.textContent = "Connect & Load Website";
@@ -651,6 +653,7 @@ $("connectBtn").addEventListener("click", connect);
 $("logoutBtn").addEventListener("click", () => {
   localStorage.removeItem("sb_admin_token"); sessionStorage.removeItem("sb_admin_token"); token = "";
   $("appCard").hidden = true;
+  $("loginCard").hidden = false;
   $("mainNav").classList.add("nav-off");
   $("bottomNav").classList.add("nav-off"); $("logoutBtn").hidden = true;
   $("connPill").textContent = "Not connected"; $("connPill").classList.remove("ok");
