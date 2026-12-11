@@ -77,12 +77,31 @@
     .editor-actions{position:sticky;bottom:0;z-index:6;background:rgba(11,18,38,.98);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:16px -16px -16px;padding-left:16px;padding-right:16px}
     .editor-actions .btn{flex:1 1 auto}
   }
+
+  /* ===== Professional navigation ===== */
+  .layout{display:block!important}
+  .tabs{display:none!important}
+  .mainnav{display:none;gap:4px;align-items:center;margin-left:16px;flex-wrap:wrap}
+  .mainnav button{background:transparent;border:0;color:var(--muted);font-size:14px;font-weight:600;padding:9px 13px;border-radius:10px;cursor:pointer;min-height:40px}
+  .mainnav button:hover{color:var(--text);background:var(--card)}
+  .mainnav button.on{color:var(--accent);background:var(--card2);box-shadow:inset 0 -2px 0 var(--accent)}
+  .bottomnav{display:none}
+  .nav-off{display:none!important}
+  @media(min-width:861px){.mainnav{display:flex}}
+  @media(max-width:860px){
+    .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(9,14,30,.98);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+    .bottomnav button{flex:1;background:transparent;border:0;color:var(--muted);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px;min-height:54px;cursor:pointer;border-radius:10px}
+    .bottomnav button .ic{font-size:19px;line-height:1}
+    .bottomnav button.on{color:var(--accent)}
+    .wrap{padding-bottom:104px}
+  }
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <div class="mark">🕐</div>
   <div><h1>SkyByte Admin Panel</h1><div class="sub">Control skybytestudios.vercel.app via GitHub</div></div>
+  <nav class="mainnav nav-off" id="mainNav" aria-label="Admin pages"><button type="button" data-tab="overview" class="on">🏠 Overview</button><button type="button" data-tab="site">⚙️ Site &amp; SEO</button><button type="button" data-tab="items">🎮 Apps &amp; Games</button><button type="button" data-tab="news">📰 News</button><button type="button" data-tab="media">📁 Media</button><button type="button" data-tab="deploy">🚀 Deploy</button></nav>
   <span id="connPill" class="pill">Not connected</span>
 </div></header>
 
@@ -295,6 +314,7 @@
     </div>
   </section>
 </div>
+<nav class="bottomnav nav-off" id="bottomNav" aria-label="Admin pages mobile"><button type="button" data-tab="overview" class="on"><span class="ic">🏠</span>Home</button><button type="button" data-tab="site"><span class="ic">⚙️</span>Site</button><button type="button" data-tab="items"><span class="ic">🎮</span>Apps</button><button type="button" data-tab="news"><span class="ic">📰</span>News</button><button type="button" data-tab="media"><span class="ic">📁</span>Media</button><button type="button" data-tab="deploy"><span class="ic">🚀</span>Deploy</button></nav>
 <div id="toast"></div>
 
 <script>
@@ -575,14 +595,12 @@ function updCounts() {
 $("sTitle").addEventListener("input", updCounts);
 $("sDesc").addEventListener("input", updCounts);
 
-document.querySelectorAll("#tabs button").forEach((b) => {
-  b.addEventListener("click", () => {
-    document.querySelectorAll("#tabs button").forEach((x) => x.classList.remove("on"));
-    document.querySelectorAll(".tabpage").forEach((x) => x.classList.remove("on"));
-    b.classList.add("on");
-    $("tab-" + b.dataset.tab).classList.add("on");
-  });
-});
+function selectTab(name) {
+  document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("on", x.dataset.tab === name));
+  document.querySelectorAll(".tabpage").forEach((x) => x.classList.toggle("on", x.id === "tab-" + name));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 
 async function connect() {
   token = $("tokenInput").value.trim();
@@ -606,6 +624,8 @@ async function connect() {
     $("connPill").textContent = "Connected as @" + me.login;
     $("connPill").classList.add("ok");
     $("appCard").hidden = false;
+    $("mainNav").classList.remove("nav-off");
+    $("bottomNav").classList.remove("nav-off");
     $("logoutBtn").hidden = false;
     $("hookUrl").value = localStorage.getItem("sb_admin_hook") || "";
     toast("✅ Connected as @" + me.login);
@@ -620,7 +640,9 @@ async function connect() {
 $("connectBtn").addEventListener("click", connect);
 $("logoutBtn").addEventListener("click", () => {
   localStorage.removeItem("sb_admin_token"); sessionStorage.removeItem("sb_admin_token"); token = "";
-  $("appCard").hidden = true; $("logoutBtn").hidden = true;
+  $("appCard").hidden = true;
+  $("mainNav").classList.add("nav-off");
+  $("bottomNav").classList.add("nav-off"); $("logoutBtn").hidden = true;
   $("connPill").textContent = "Not connected"; $("connPill").classList.remove("ok");
   $("tokenInput").value = "";
 });
