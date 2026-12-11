@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyByte Admin Panel</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕐</text></svg>">
+<style>
+  :root{--bg:#070b1a;--card:#0f1733;--card2:#0b1226;--text:#eef2ff;--muted:#93a0c8;--blue:#2f6bff;--cyan:#22d3ee;--accent:#34d399;--red:#fb7185;--line:#1c2750}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--cyan)}
+  header.top{position:sticky;top:0;z-index:20;background:rgba(7,11,26,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+  header.top .in{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:20px}
+  header.top h1{font-size:18px;margin:0}
+  header.top .sub{color:var(--muted);font-size:12px}
+  .pill{margin-left:auto;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .pill.ok{color:#052e1b;background:var(--accent);border-color:transparent;font-weight:700}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 6px;font-size:19px}
+  .card h3{margin:18px 0 8px;font-size:15px;color:var(--cyan)}
+  .hint{color:var(--muted);font-size:13px;margin:4px 0 12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  label.f{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600;letter-spacing:.3px}
+  input[type=text],input[type=password],input[type=date],input[type=url],textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;font-size:14px;font-family:inherit}
+  textarea{min-height:84px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  button.btn{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  button.btn:hover{filter:brightness(1.12)}
+  button.btn.sec{background:transparent;border:1px solid var(--line);color:var(--text)}
+  button.btn.danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+  button.btn:disabled{opacity:.5;cursor:wait}
+  .layout{display:grid;grid-template-columns:210px 1fr;gap:16px;align-items:start}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}}
+  .tabs{display:flex;flex-direction:column;gap:6px;position:sticky;top:76px}
+  @media(max-width:860px){.tabs{flex-direction:row;overflow-x:auto;position:static}}
+  .tabs button{text-align:left;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+  .tabs button.on{color:var(--text);border-color:var(--cyan);background:var(--card2)}
+  .tabpage{display:none}.tabpage.on{display:block}
+  .itemrow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px 13px;margin-bottom:8px}
+  .itemrow .nm{font-weight:700}
+  .badge{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--cyan)}
+  .badge.game{color:#fbbf24}.badge.app{color:var(--accent)}
+  .itemrow .sp{flex:1}
+  .ver-row{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:10px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{font-size:26px;display:block}
+  .stat span{color:var(--muted);font-size:12px}
+  #log{background:#05081a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#9db4e8;height:170px;overflow:auto;white-space:pre-wrap}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#0f1733;border:1px solid var(--cyan);color:var(--text);padding:12px 18px;border-radius:13px;font-size:14px;z-index:50;display:none;max-width:90vw;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+  #toast.err{border-color:var(--red)}
+  code{background:#05081a;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+  .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}
+  .chk input{width:auto}
+  .thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="mark">🕐</div>
+  <div><h1>SkyByte Admin Panel</h1><div class="sub">Control skybytestudios.vercel.app via GitHub</div></div>
+  <span id="connPill" class="pill">Not connected</span>
+</div></header>
+
+<div class="wrap">
+
+  <!-- ===== LOGIN ===== -->
+  <section class="card" id="loginCard">
+    <h2>Connect with GitHub</h2>
+    <p class="hint">এই প্যানেলটি সরাসরি আপনার GitHub repo (<code>tamimurrahman1020-rgb/Skybyte-Game</code>) edit করে। Token শুধু এই browser-এ (localStorage) থাকবে — অন্য কোথাও পাঠানো হয় না।</p>
+    <label class="f" for="tokenInput">GITHUB PERSONAL ACCESS TOKEN (fine-grained, Contents: Read &amp; Write)</label>
+    <input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off">
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="connectBtn">Connect &amp; Load Website</button>
+      <button class="btn sec" id="logoutBtn" hidden>Disconnect</button>
+    </div>
+    <h3>টোকেন কীভাবে বানাবেন (একবারই)</h3>
+    <ol class="hint" style="line-height:1.9">
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> খুলুন</li>
+      <li>Token name দিন (যেমন <code>SkyByte Admin</code>), expiration সেট করুন</li>
+      <li>Repository access → **Only select repositories** → `Skybyte-Game` বেছে নিন</li>
+      <li>Permissions → Repository permissions → **Contents: Read and write**</li>
+      <li>Generate করে token-টি এখানে paste করুন</li>
+    </ol>
+    <div class="row">
+      <a href="https://github.com/tamimurrahman1020-rgb/Skybyte-Game" target="_blank" rel="noopener">Repository ↗</a>
+      <a href="https://skybytestudios.vercel.app" target="_blank" rel="noopener">Live website ↗</a>
+    </div>
+  </section>
+
+  <!-- ===== APP ===== -->
+  <section id="appCard" hidden>
+    <div class="layout">
+      <nav class="tabs" id="tabs">
+        <button data-tab="overview" class="on">🏠 Overview</button>
+        <button data-tab="site">⚙️ Site &amp; SEO</button>
+        <button data-tab="items">🎮 Apps &amp; Games</button>
+        <button data-tab="news">📰 News</button>
+        <button data-tab="media">📁 Media / Uploads</button>
+        <button data-tab="deploy">🚀 Deploy</button>
+      </nav>
+      <main>
+        <!-- OVERVIEW -->
+        <div class="tabpage on" id="tab-overview">
+          <div class="card">
+            <h2>Overview</h2>
+            <p class="hint">সব পরিবর্তন GitHub repo-তে commit হয়। Save করলেই repo আপডেট হবে; live হতে Deploy ট্যাব দেখুন।</p>
+            <div class="stats">
+              <div class="stat"><b id="stGames">–</b><span>Games</span></div>
+              <div class="stat"><b id="stApps">–</b><span>Apps</span></div>
+              <div class="stat"><b id="stNews">–</b><span>News posts</span></div>
+              <div class="stat"><b id="stSha">–</b><span>index.html SHA</span></div>
+            </div>
+            <div class="row" style="margin-top:16px">
+              <a href="https://skybytestudios.vercel.app" target="_blank" rel="noopener">🌐 Live website ↗</a>
+              <span>·</span>
+              <a href="https://github.com/tamimurrahman1020-rgb/Skybyte-Game/commits/main" target="_blank" rel="noopener">Recent commits ↗</a>
+              <span>·</span>
+              <a href="https://skybytestudios.vercel.app/Clock.apk">⬇ Clock.apk direct link</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">Activity log</h3>
+            <div id="log">Ready.</div>
+          </div>
+        </div>
+
+        <!-- SITE & SEO -->
+        <div class="tabpage" id="tab-site">
+          <div class="card">
+            <h2>Site settings &amp; SEO</h2>
+            <p class="hint">এগুলো website-এর contact email, social links, Google search title ও description নিয়ন্ত্রণ করে।</p>
+            <div class="grid2">
+              <div><label class="f">CONTACT EMAIL</label><input type="text" id="sEmail" placeholder="skybytestudio2@gmail.com"></div>
+              <div><label class="f">TITLE (≤60 chars)</label><input type="text" id="sTitle"><div class="hint" id="titleCount"></div></div>
+            </div>
+            <label class="f">SOCIAL LINKS (one per line: Name|https://...)</label>
+            <textarea id="sSocial" placeholder="Facebook|https://facebook.com/skybytestudios&#10;YouTube|https://youtube.com/@skybytestudios"></textarea>
+            <label class="f">META DESCRIPTION (≤160 chars)</label>
+            <textarea id="sDesc" style="min-height:64px"></textarea>
+            <div class="hint" id="descCount"></div>
+            <div class="row"><button class="btn" id="saveSiteBtn">💾 Save site settings to GitHub</button></div>
+          </div>
+        </div>
+
+        <!-- ITEMS -->
+        <div class="tabpage" id="tab-items">
+          <div class="card">
+            <h2>Apps &amp; Games</h2>
+            <p class="hint">Website-এর catalog। কোনো item-এ click করলে edit form খুলবে। Save করলেই GitHub-এ commit হবে।</p>
+            <div class="row" style="margin-bottom:12px">
+              <button class="btn" id="addAppBtn">＋ Add App</button>
+              <button class="btn sec" id="addGameBtn">＋ Add Game</button>
+            </div>
+            <div id="itemList"></div>
+          </div>
+
+          <div class="card" id="itemEditor" hidden>
+            <h2 id="itemEditorTitle">Edit item</h2>
+            <div class="grid2">
+              <div><label class="f">ID (URL slug, e.g. clock)</label><input type="text" id="f_id"></div>
+              <div><label class="f">NAME</label><input type="text" id="f_name"></div>
+              <div><label class="f">CATEGORY</label><input type="text" id="f_category" placeholder="Tools / Action"></div>
+              <div><label class="f">PLATFORM</label><input type="text" id="f_platform" value="Android"></div>
+              <div><label class="f">STATUS</label>
+                <select id="f_status"><option>Available</option><option>Coming Soon</option><option>In Development</option><option>Beta</option></select></div>
+              <div><label class="f">DEVELOPER</label><input type="text" id="f_developer" value="Skybyte Studios"></div>
+              <div><label class="f">ICON (image URL or path)</label><input type="text" id="f_icon" placeholder="shots/clock-icon.png"></div>
+              <div><label class="f">COVER — card image (16:9)</label><input type="text" id="f_cover" placeholder="shots/feature-graphic.png"></div>
+              <div><label class="f">BANNER — detail hero (wide)</label><input type="text" id="f_banner"></div>
+            </div>
+            <label class="f">SHORT DESCRIPTION (card)</label>
+            <textarea id="f_short" style="min-height:56px"></textarea>
+            <label class="f">LONG DESCRIPTION</label>
+            <textarea id="f_desc"></textarea>
+            <label class="f">OVERVIEW (detail page)</label>
+            <textarea id="f_overview"></textarea>
+            <label class="f">FEATURES (one per line)</label>
+            <textarea id="f_features"></textarea>
+            <label class="f">SCREENSHOTS (one image URL/path per line)</label>
+            <textarea id="f_shots"></textarea>
+            <h3>Versions</h3>
+            <div id="f_versions"></div>
+            <button class="btn sec" id="addVerBtn" type="button">＋ Add version</button>
+            <div class="row" style="margin-top:18px">
+              <button class="btn" id="saveItemBtn">💾 Save &amp; commit to GitHub</button>
+              <button class="btn danger" id="deleteItemBtn">🗑 Delete item</button>
+              <button class="btn sec" id="cancelItemBtn">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEWS -->
+        <div class="tabpage" id="tab-news">
+          <div class="card">
+            <h2>News</h2>
+            <p class="hint">Website-এর News section-এর পোস্টগুলো।</p>
+            <div class="row" style="margin-bottom:12px"><button class="btn" id="addNewsBtn">＋ New post</button></div>
+            <div id="newsList"></div>
+            <div id="newsEditor" hidden>
+              <div class="grid2">
+                <div><label class="f">TITLE</label><input type="text" id="n_title"></div>
+                <div><label class="f">DATE</label><input type="date" id="n_date"></div>
+              </div>
+              <label class="f">TYPE</label>
+              <select id="n_type"><option>Announcement</option><option>Release</option><option>Update</option></select>
+              <label class="f">BODY</label>
+              <textarea id="n_body"></textarea>
+              <div class="row" style="margin-top:14px">
+                <button class="btn" id="saveNewsBtn">💾 Save news to GitHub</button>
+                <button class="btn danger" id="deleteNewsBtn">🗑 Delete post</button>
+                <button class="btn sec" id="cancelNewsBtn">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEDIA -->
+        <div class="tabpage" id="tab-media">
+          <div class="card">
+            <h2>Upload APK</h2>
+            <p class="hint">APK ফাইল repo-তে সরাসরি upload হয় (সর্বোচ্চ ~100MB)। Upload-এর পর version-এর URL/size auto-update হবে যদি নিচের checkbox চালু থাকে।</p>
+            <label class="f">REPO PATH</label>
+            <input type="text" id="apkPath" value="Clock.apk">
+            <label class="f">APK FILE (.apk)</label>
+            <input type="file" id="apkFile" accept=".apk,application/vnd.android.package-archive">
+            <label class="chk"><input type="checkbox" id="apkBindClock" checked> Upload-এর পর Clock app-এর প্রথম version-এর URL ও size আপডেট করুন</label>
+            <div class="row" style="margin-top:14px"><button class="btn" id="uploadApkBtn">⬆ Upload APK</button></div>
+          </div>
+          <div class="card">
+            <h2>Upload screenshots / images</h2>
+            <p class="hint">একসাথে একাধিক ছবি বাছুন — <code>shots/</code> ফোল্ডারে আপলোড হবে। চাইলে কোনো app/game-এর screenshots তালিকায় যোগ করে দেওয়া হবে।</p>
+            <label class="f">FOLDER</label>
+            <input type="text" id="imgFolder" value="shots">
+            <label class="f">IMAGE FILES</label>
+            <input type="file" id="imgFiles" accept="image/*" multiple>
+            <label class="f">APPEND TO ITEM (optional)</label>
+            <select id="imgItemSel"><option value="">— just upload, don't append —</option></select>
+            <div class="row" style="margin-top:14px"><button class="btn" id="uploadImgBtn">⬆ Upload images</button></div>
+            <div id="uploadLog" class="hint" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <!-- DEPLOY -->
+        <div class="tabpage" id="tab-deploy">
+          <div class="card">
+            <h2>Deploy to Vercel</h2>
+            <p class="hint">সব পরিবর্তন GitHub repo-তে commit হয়। Live site আপডেট হতে Vercel deploy লাগবে।</p>
+            <ul class="hint" style="line-height:1.9">
+              <li><strong>Option A (menu সহজ):</strong> আমাকে শুধু বলুন <code>deploy করো</code> — CLI দিয়ে ১ মিনিটে live করে দেব (login এই ডিভাইসে সেভ আছে)।</li>
+              <li><strong>Option B (স্বয়ংক্রিয়):</strong> Vercel dashboard-এ <code>skybyte-games</code> project-এ GitHub repo connect করলে প্রতিটি commit-এ auto-deploy হবে।</li>
+              <li><strong>Option C (Deploy Hook):</strong> Vercel project → Settings → Git → Deploy Hooks থেকে URL বানিয়ে এখানে বসালে নিচের বাটনে এক click-এ deploy হবে।</li>
+            </ul>
+            <label class="f">VERCEL DEPLOY HOOK URL (optional, stored only in this browser)</label>
+            <input type="text" id="hookUrl" placeholder="https://api.vercel.com/v1/integration/deploy/...">
+            <div class="row" style="margin-top:14px">
+              <button class="btn sec" id="saveHookBtn">Save hook URL</button>
+              <button class="btn" id="deployBtn">🚀 Deploy now (via hook)</button>
+            </div>
+            <div class="row" style="margin-top:16px">
+              <a href="https://vercel.com/dashboard" target="_blank" rel="noopener">Vercel Dashboard ↗</a>
+              <span>·</span>
+              <a href="https://skybytestudios.vercel.app" target="_blank" rel="noopener">Live website ↗</a>
+              <span>·</span>
+              <a href="https://github.com/tamimurrahman1020-rgb/Skybyte-Game/actions" target="_blank" rel="noopener">GitHub Actions ↗</a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const REPO = "tamimurrahman1020-rgb/Skybyte-Game";
+const BRANCH = "main";
+const API = "https://api.github.com/repos/" + REPO + "/contents/";
+const $ = (id) => document.getElementById(id);
+let token = localStorage.getItem("sb_admin_token") || "";
+let CONFIG = null, indexSha = null, editing = null, editingNewsId = null;
+
+function toast(msg, ok) {
+  const t = $("toast");
+  t.textContent = msg; t.style.display = "block"; t.className = ok ? "" : "err";
+  clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = "none"), 4200);
+}
+function log(msg) {
+  const el = $("log");
+  const time = new Date().toLocaleTimeString();
+  el.textContent += "\n[" + time + "] " + msg;
+  el.scrollTop = el.scrollHeight;
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- GitHub API helpers ---------- */
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64decode(b64) {
+  const bin = atob(b64.replace(/\n/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+async function gh(path, method, body) {
+  const res = await fetch(API + path, {
+    method: method || "GET",
+    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data && data.message) || ("GitHub API " + res.status));
+  return data;
+}
+async function ghGetFile(path) {
+  const d = await gh(path + "?ref=" + BRANCH);
+  return { content: b64decode(d.content || ""), sha: d.sha };
+}
+async function ghPutFile(path, b64content, message) {
+  let sha = null;
+  try { sha = (await gh(path + "?ref=" + BRANCH)).sha; } catch (e) { /* new file */ }
+  const body = { message: message, content: b64content, branch: BRANCH };
+  if (sha) body.sha = sha;
+  const out = await gh(path, "PUT", body);
+  return out.content && out.content.sha;
+}
+function fileToB64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1]);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+/* ---------- index.html <-> CONFIG ---------- */
+function parseConfig(html) {
+  const start = html.indexOf("var CONFIG=");
+  const marker = html.indexOf("/* ======================================================== */", start);
+  if (start < 0 || marker < 0) throw new Error("CONFIG block not found in index.html");
+  let expr = html.slice(start + "var CONFIG=".length, marker).trim();
+  if (expr.endsWith(";")) expr = expr.slice(0, -1);
+  return new Function("return (" + expr + ")")();
+}
+function applyConfig(html, cfg) {
+  const start = html.indexOf("var CONFIG=");
+  const marker = html.indexOf("/* ======================================================== */", start);
+  const block = "var CONFIG=" + JSON.stringify(cfg, null, 1) + ";\n";
+  return html.slice(0, start) + block + html.slice(marker);
+}
+function loadSeo(html) {
+  const t = /<title>([^<]*)<\/title>/.exec(html);
+  const d = /<meta name="description" content="([^"]*)"/.exec(html);
+  $("sTitle").value = t ? t[1] : "";
+  $("sDesc").value = d ? d[1] : "";
+  updCounts();
+}
+function applySeo(html) {
+  html = html.replace(/<title>[^<]*<\/title>/, "<title>" + $("sTitle").value + "</title>");
+  const desc = $("sDesc").value.replace(/"/g, "&quot;");
+  if (/<meta name="description" content="[^"]*"/.test(html)) {
+    html = html.replace(/<meta name="description" content="[^"]*"/, '<meta name="description" content="' + desc + '"');
+  }
+  if (/<meta property="og:title" content="[^"]*"/.test(html)) {
+    html = html.replace(/<meta property="og:title" content="[^"]*"/, '<meta property="og:title" content="' + $("sTitle").value + '"');
+    html = html.replace(/<meta property="og:description" content="[^"]*"/, '<meta property="og:description" content="' + desc + '"');
+  }
+  return html;
+}
+let indexHtml = "";
+async function reloadIndex() {
+  const f = await ghGetFile("index.html");
+  indexHtml = f.content; indexSha = f.sha;
+  CONFIG = parseConfig(indexHtml);
+  if (!Array.isArray(CONFIG.games)) CONFIG.games = [];
+  if (!Array.isArray(CONFIG.apps)) CONFIG.apps = [];
+  if (!Array.isArray(CONFIG.news)) CONFIG.news = [];
+  if (!CONFIG.social) CONFIG.social = {};
+  loadSeo(indexHtml);
+  renderAll();
+  log("Loaded index.html (sha " + indexSha.slice(0, 7) + ")");
+}
+async function saveIndex(message) {
+  let html = applyConfig(indexHtml, CONFIG);
+  html = applySeo(html);
+  const out = await gh("index.html", "PUT", { message: message, content: b64encode(html), sha: indexSha, branch: BRANCH });
+  indexSha = out.content.sha; indexHtml = html;
+  log("Saved: " + message + " → commit " + out.commit.sha.slice(0, 7));
+  toast("✅ Saved to GitHub: " + message);
+  renderStats();
+}
+
+/* ---------- render ---------- */
+function renderStats() {
+  $("stGames").textContent = CONFIG.games.length;
+  $("stApps").textContent = CONFIG.apps.length;
+  $("stNews").textContent = CONFIG.news.length;
+  $("stSha").textContent = indexSha ? indexSha.slice(0, 7) : "–";
+  $("sEmail").value = CONFIG.email || "";
+  $("sSocial").value = Object.entries(CONFIG.social || {}).map(([k, v]) => k + "|" + v).join("\n");
+  fillImgItemSel();
+}
+function fillImgItemSel() {
+  const sel = $("imgItemSel");
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— just upload, don\'t append —</option>';
+  [["games", "🎮"], ["apps", "📱"]].forEach(([kind, icon]) => {
+    CONFIG[kind].forEach((g, i) => {
+      const o = document.createElement("option");
+      o.value = kind + ":" + i; o.textContent = icon + " " + g.name;
+      sel.appendChild(o);
+    });
+  });
+  sel.value = cur;
+}
+function renderAll() {
+  renderStats();
+  renderItems();
+  renderNews();
+}
+function tagFor(kind, i) { return kind + ":" + i; }
+function renderItems() {
+  const list = $("itemList");
+  list.innerHTML = "";
+  const rows = [];
+  CONFIG.games.forEach((g, i) => rows.push({ kind: "games", i, g }));
+  CONFIG.apps.forEach((g, i) => rows.push({ kind: "apps", i, g }));
+  if (!rows.length) list.innerHTML = '<p class="hint">No games or apps yet. Use the buttons above to add one.</p>';
+  rows.forEach(({ kind, i, g }) => {
+    const div = document.createElement("div");
+    div.className = "itemrow";
+    const thumb = g.cover || g.icon;
+    div.innerHTML =
+      (thumb ? '<img class="thumb" src="' + esc(thumb) + '" alt="">' : "") +
+      '<span class="nm">' + esc(g.name || g.id) + '</span>' +
+      '<span class="badge ' + (kind === "apps" ? "app" : "game") + '">' + (kind === "apps" ? "APP" : "GAME") + '</span>' +
+      '<span class="badge">' + esc(g.status || "") + '</span>' +
+      '<span class="sp"></span>' +
+      '<button class="btn sec" type="button">Edit</button>';
+    div.querySelector("button").addEventListener("click", () => openItem(kind, i));
+    list.appendChild(div);
+  });
+}
+function renderNews() {
+  const list = $("newsList");
+  list.innerHTML = "";
+  if (!CONFIG.news.length) list.innerHTML = '<p class="hint">No news posts yet.</p>';
+  CONFIG.news.forEach((n) => {
+    const div = document.createElement("div");
+    div.className = "itemrow";
+    div.innerHTML =
+      '<span class="nm">' + esc(n.title) + '</span><span class="badge">' + esc(n.type || "") + '</span>' +
+      '<span class="hint" style="margin:0">' + esc(n.date || "") + '</span><span class="sp"></span>' +
+      '<button class="btn sec" type="button">Edit</button>';
+    div.querySelector("button").addEventListener("click", () => openNews(n.id));
+    list.appendChild(div);
+  });
+}
+
+/* ---------- item editor ---------- */
+function verRow(v) {
+  const div = document.createElement("div");
+  div.className = "ver-row";
+  div.innerHTML =
+    '<div class="grid2">' +
+    '<div><label class="f">VERSION</label><input type="text" data-k="v" value="' + esc(v.v || "") + '" placeholder="3.3.0"></div>' +
+    '<div><label class="f">DATE</label><input type="date" data-k="date" value="' + esc(v.date || "") + '"></div>' +
+    '<div><label class="f">SIZE</label><input type="text" data-k="size" value="' + esc(v.size || "") + '" placeholder="28 MB"></div>' +
+    '<div><label class="f">MIN ANDROID</label><input type="text" data-k="min" value="' + esc(v.min || "") + '" placeholder="Android 7.0"></div>' +
+    '</div>' +
+    '<label class="f">DOWNLOAD URL / PATH</label><input type="text" data-k="url" value="' + esc(v.url || "") + '" placeholder="Clock.apk">' +
+    '<label class="f">RELEASE NOTES (one per line)</label><textarea data-k="notes" style="min-height:60px">' + esc((v.notes || []).join("\n")) + "</textarea>" +
+    '<div class="row" style="margin-top:8px"><button class="btn danger" type="button">Remove version</button></div>';
+  div.querySelector("button").addEventListener("click", () => div.remove());
+  return div;
+}
+function openItem(kind, index) {
+  editing = { kind, index };
+  const g = index == null ? {} : JSON.parse(JSON.stringify(CONFIG[kind][index]));
+  $("itemEditorTitle").textContent = (index == null ? "Add " : "Edit ") + (kind === "apps" ? "App" : "Game");
+  $("f_id").value = g.id || ""; $("f_id").disabled = index != null;
+  $("f_name").value = g.name || "";
+  $("f_category").value = g.category || "";
+  $("f_platform").value = g.platform || "Android";
+  $("f_status").value = g.status || "Available";
+  $("f_developer").value = g.developer || "Skybyte Studios";
+  $("f_icon").value = g.icon || "";
+  $("f_cover").value = g.cover || "";
+  $("f_banner").value = g.banner || "";
+  $("f_short").value = g.short || "";
+  $("f_desc").value = g.desc || "";
+  $("f_overview").value = g.overview || "";
+  $("f_features").value = (g.features || []).join("\n");
+  $("f_shots").value = (g.shots || []).join("\n");
+  const vc = $("f_versions"); vc.innerHTML = "";
+  (g.versions && g.versions.length ? g.versions : [{ v: "", date: new Date().toISOString().slice(0, 10), size: "", min: "Android 7.0", url: "", notes: [] }]).forEach((v) => vc.appendChild(verRow(v)));
+  $("deleteItemBtn").style.display = index == null ? "none" : "";
+  $("itemEditor").hidden = false;
+  $("itemEditor").scrollIntoView({ behavior: "smooth" });
+}
+function collectVersions() {
+  return Array.from(document.querySelectorAll("#f_versions .ver-row")).map((row) => {
+    const get = (k) => row.querySelector('[data-k="' + k + '"]').value.trim();
+    return { v: get("v"), date: get("date"), size: get("size"), min: get("min"), url: get("url"),
+             notes: get("notes").split("\n").map((x) => x.trim()).filter(Boolean) };
+  }).filter((v) => v.v || v.url);
+}
+function collectItem() {
+  const base = editing.index == null ? {} : JSON.parse(JSON.stringify(CONFIG[editing.kind][editing.index]));
+  base.id = $("f_id").value.trim();
+  base.name = $("f_name").value.trim();
+  base.category = $("f_category").value.trim();
+  base.platform = $("f_platform").value.trim() || "Android";
+  base.status = $("f_status").value;
+  base.developer = $("f_developer").value.trim() || "Skybyte Studios";
+  base.icon = $("f_icon").value.trim();
+  base.cover = $("f_cover").value.trim();
+  base.banner = $("f_banner").value.trim();
+  base.short = $("f_short").value.trim();
+  base.desc = $("f_desc").value.trim();
+  base.overview = $("f_overview").value.trim();
+  base.features = $("f_features").value.split("\n").map((x) => x.trim()).filter(Boolean);
+  base.shots = $("f_shots").value.split("\n").map((x) => x.trim()).filter(Boolean);
+  base.versions = collectVersions();
+  return base;
+}
+
+/* ---------- news editor ---------- */
+function openNews(id) {
+  editingNewsId = id;
+  const n = CONFIG.news.find((x) => String(x.id) === String(id)) || {};
+  $("n_title").value = n.title || "";
+  $("n_date").value = n.date || new Date().toISOString().slice(0, 10);
+  $("n_type").value = n.type || "Announcement";
+  $("n_body").value = n.body || "";
+  $("deleteNewsBtn").style.display = id == null ? "none" : "";
+  $("newsEditor").hidden = false;
+}
+
+/* ---------- wire up ---------- */
+function updCounts() {
+  $("titleCount").textContent = $("sTitle").value.length + " / 60 chars";
+  $("descCount").textContent = $("sDesc").value.length + " / 160 chars";
+}
+$("sTitle").addEventListener("input", updCounts);
+$("sDesc").addEventListener("input", updCounts);
+
+document.querySelectorAll("#tabs button").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.remove("on"));
+    document.querySelectorAll(".tabpage").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on");
+    $("tab-" + b.dataset.tab).classList.add("on");
+  });
+});
+
+async function connect() {
+  token = $("tokenInput").value.trim();
+  if (!token) { toast("Paste your GitHub token first.", false); return; }
+  localStorage.setItem("sb_admin_token", token);
+  const btn = $("connectBtn"); btn.disabled = true; btn.textContent = "Connecting…";
+  try {
+    const me = await (await fetch("https://api.github.com/user", { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" } })).json();
+    if (!me.login) throw new Error("Invalid token");
+    await reloadIndex();
+    $("connPill").textContent = "Connected as @" + me.login;
+    $("connPill").classList.add("ok");
+    $("appCard").hidden = false;
+    $("logoutBtn").hidden = false;
+    $("hookUrl").value = localStorage.getItem("sb_admin_hook") || "";
+    toast("✅ Connected as @" + me.login);
+    log("Connected as @" + me.login);
+  } catch (e) {
+    toast("❌ " + e.message, false);
+  } finally {
+    btn.disabled = false; btn.textContent = "Connect & Load Website";
+  }
+}
+$("connectBtn").addEventListener("click", connect);
+$("logoutBtn").addEventListener("click", () => {
+  localStorage.removeItem("sb_admin_token"); token = "";
+  $("appCard").hidden = true; $("logoutBtn").hidden = true;
+  $("connPill").textContent = "Not connected"; $("connPill").classList.remove("ok");
+  $("tokenInput").value = "";
+});
+
+$("saveSiteBtn").addEventListener("click", async () => {
+  CONFIG.email = $("sEmail").value.trim();
+  const social = {};
+  $("sSocial").value.split("\n").forEach((line) => {
+    const i = line.indexOf("|");
+    if (i > 0) social[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  });
+  CONFIG.social = social;
+  await saveIndex("Admin: update site settings & SEO");
+});
+
+$("addAppBtn").addEventListener("click", () => openItem("apps", null));
+$("addGameBtn").addEventListener("click", () => openItem("games", null));
+$("addVerBtn").addEventListener("click", () =>
+  $("f_versions").appendChild(verRow({ date: new Date().toISOString().slice(0, 10), min: "Android 7.0" })));
+$("cancelItemBtn").addEventListener("click", () => ($("itemEditor").hidden = true));
+$("saveItemBtn").addEventListener("click", async () => {
+  const item = collectItem();
+  if (!item.id || !item.name) { toast("ID and Name are required.", false); return; }
+  if (editing.index == null) {
+    const all = CONFIG.games.concat(CONFIG.apps);
+    if (all.some((g) => g.id === item.id)) { toast("ID already exists: " + item.id, false); return; }
+    CONFIG[editing.kind].push(item);
+  } else {
+    CONFIG[editing.kind][editing.index] = item;
+  }
+  await saveIndex("Admin: " + (editing.index == null ? "add " : "update ") + item.name);
+  $("itemEditor").hidden = true;
+  renderItems();
+});
+$("deleteItemBtn").addEventListener("click", async () => {
+  if (!confirm("Delete this item from the website?")) return;
+  const name = CONFIG[editing.kind][editing.index].name;
+  CONFIG[editing.kind].splice(editing.index, 1);
+  await saveIndex("Admin: remove " + name);
+  $("itemEditor").hidden = true;
+  renderItems();
+});
+
+$("addNewsBtn").addEventListener("click", () => openNews(null));
+$("cancelNewsBtn").addEventListener("click", () => ($("newsEditor").hidden = true));
+$("saveNewsBtn").addEventListener("click", async () => {
+  const title = $("n_title").value.trim();
+  if (!title) { toast("Title is required.", false); return; }
+  const rec = { id: editingNewsId == null ? String(Date.now()) : String(editingNewsId),
+                date: $("n_date").value, type: $("n_type").value, title, body: $("n_body").value.trim() };
+  if (editingNewsId == null) CONFIG.news.unshift(rec);
+  else {
+    const i = CONFIG.news.findIndex((x) => String(x.id) === String(editingNewsId));
+    if (i >= 0) CONFIG.news[i] = rec;
+  }
+  await saveIndex("Admin: news “" + title + "”");
+  $("newsEditor").hidden = true;
+  renderNews();
+});
+$("deleteNewsBtn").addEventListener("click", async () => {
+  if (!confirm("Delete this news post?")) return;
+  CONFIG.news = CONFIG.news.filter((x) => String(x.id) !== String(editingNewsId));
+  await saveIndex("Admin: delete news post");
+  $("newsEditor").hidden = true;
+  renderNews();
+});
+
+/* ---------- media uploads ---------- */
+$("uploadApkBtn").addEventListener("click", async () => {
+  const file = $("apkFile").files[0];
+  const path = $("apkPath").value.trim().replace(/^\/+/, "");
+  if (!file || !path) { toast("Choose an APK file first.", false); return; }
+  const btn = $("uploadApkBtn"); btn.disabled = true; btn.textContent = "Uploading…";
+  try {
+    log("Uploading " + file.name + " → " + path + " (" + (file.size / 1048576).toFixed(1) + " MB)…");
+    const b64 = await fileToB64(file);
+    await ghPutFile(path, b64, "Admin: upload APK " + path);
+    log("APK uploaded: " + path);
+    if ($("apkBindClock").checked) {
+      const clock = CONFIG.apps.find((a) => a.id === "clock") || CONFIG.apps[0];
+      if (clock) {
+        if (!clock.versions || !clock.versions.length) clock.versions = [{}];
+        clock.versions[0].url = path;
+        clock.versions[0].size = Math.round(file.size / 1048576) + " MB";
+        await saveIndex("Admin: point Clock download to " + path);
+      }
+    }
+    toast("✅ APK uploaded: " + path);
+  } catch (e) {
+    toast("❌ Upload failed: " + e.message, false);
+  } finally {
+    btn.disabled = false; btn.textContent = "⬆ Upload APK";
+  }
+});
+
+$("uploadImgBtn").addEventListener("click", async () => {
+  const files = Array.from($("imgFiles").files);
+  if (!files.length) { toast("Choose image files first.", false); return; }
+  const folder = $("imgFolder").value.trim().replace(/^\/+|\/+$/g, "") || "shots";
+  const btn = $("uploadImgBtn"); btn.disabled = true; btn.textContent = "Uploading…";
+  const paths = [];
+  try {
+    for (const file of files) {
+      const clean = file.name.toLowerCase().replace(/[^a-z0-9.\-_]+/g, "-");
+      const path = folder + "/" + clean;
+      await ghPutFile(path, await fileToB64(file), "Admin: upload image " + clean);
+      paths.push(path);
+      log("Uploaded " + path);
+      $("uploadLog").textContent = "Uploaded:\n" + paths.join("\n");
+    }
+    const sel = $("imgItemSel").value;
+    if (sel) {
+      const [kind, idx] = sel.split(":");
+      const item = CONFIG[kind][Number(idx)];
+      item.shots = (item.shots || []).concat(paths);
+      await saveIndex("Admin: add screenshots to " + item.name);
+    }
+    toast("✅ " + paths.length + " image(s) uploaded");
+  } catch (e) {
+    toast("❌ Upload failed: " + e.message, false);
+  } finally {
+    btn.disabled = false; btn.textContent = "⬆ Upload images";
+  }
+});
+
+/* ---------- deploy hook ---------- */
+$("saveHookBtn").addEventListener("click", () => {
+  localStorage.setItem("sb_admin_hook", $("hookUrl").value.trim());
+  toast("✅ Deploy hook saved in this browser");
+});
+$("deployBtn").addEventListener("click", async () => {
+  const hook = $("hookUrl").value.trim();
+  if (!hook) { toast("Paste a Vercel Deploy Hook URL first (or ask me to deploy).", false); return; }
+  const btn = $("deployBtn"); btn.disabled = true; btn.textContent = "Deploying…";
+  try {
+    const res = await fetch(hook, { method: "POST" });
+    if (!res.ok) throw new Error("Hook responded HTTP " + res.status);
+    toast("🚀 Deploy triggered — check the live site in ~1 minute.");
+    log("Deploy hook triggered (HTTP " + res.status + ")");
+  } catch (e) {
+    toast("❌ Deploy hook failed: " + e.message, false);
+  } finally {
+    btn.disabled = false; btn.textContent = "🚀 Deploy now (via hook)";
+  }
+});
+
+/* restore session */
+if (token) { $("tokenInput").value = token; connect(); }
+</script>
+</body>
+</html>
